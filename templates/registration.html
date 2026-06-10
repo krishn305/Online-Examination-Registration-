@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OUTR — Exam Registration</title>
+    <meta name="description" content="OUTR Online Exam Registration - Select Subjects & Pay">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --glass-bg: rgba(17, 24, 39, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --accent-primary: #6366f1;
+            --accent-secondary: #818cf8;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --success-border: rgba(16, 185, 129, 0.2);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* Orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .bg-orb-1 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(99,102,241,0.3), transparent 70%);
+            top: -100px; right: -50px;
+        }
+
+        .bg-orb-2 {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(16,185,129,0.2), transparent 70%);
+            bottom: -80px; left: -50px;
+        }
+
+        .reg-wrapper {
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reg-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 36px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .reg-card h2 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .reg-card .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .subject-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .subject-item:hover {
+            border-color: rgba(99,102,241,0.2);
+            background: rgba(99,102,241,0.04);
+        }
+
+        .subject-item input[type="checkbox"] {
+            appearance: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .subject-item input[type="checkbox"]:checked {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .subject-item input[type="checkbox"]:checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 700;
+        }
+
+        .subject-item .sub-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .subject-item .sub-code {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .subject-item .sub-fee {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--success);
+            background: var(--success-bg);
+            padding: 2px 10px;
+            border-radius: 6px;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .payment-option:hover {
+            border-color: rgba(99,102,241,0.2);
+        }
+
+        .payment-option input[type="radio"] {
+            appearance: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .payment-option input[type="radio"]:checked {
+            border-color: var(--accent-primary);
+        }
+
+        .payment-option input[type="radio"]:checked::after {
+            content: '';
+            width: 8px; height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .payment-option span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99,102,241,0.35);
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<div class="reg-wrapper">
+    <div class="reg-card">
+        <h2>Exam Registration</h2>
+        <p class="subtitle">Select your subjects and payment method</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="section-label">Select Subjects</div>
+            <div class="subject-list">
+                {% for sub in subjects %}
+                <label class="subject-item">
+                    <input type="checkbox" name="subjects" value="{{ sub.id }}">
+                    <span class="sub-name">{{ sub.name }} <span class="sub-code">({{ sub.code }})</span></span>
+                    <span class="sub-fee">₹100</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="section-label">Payment Method</div>
+            <div class="payment-options">
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="UPI">
+                    <span>UPI (GPay / PhonePe)</span>
+                </label>
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="Card">
+                    <span>Debit / Credit Card</span>
+                </label>
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="NetBanking">
+                    <span>Net Banking</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-submit">Pay & Register →</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

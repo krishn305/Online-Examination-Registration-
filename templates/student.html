@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OUTR — Student Dashboard</title>
+<meta name="description" content="OUTR Student Dashboard - Exam Registration, Attendance & Status">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #111827;
+    --bg-card: rgba(17, 24, 39, 0.6);
+    --glass-bg: rgba(17, 24, 39, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --accent-primary: #6366f1;
+    --accent-secondary: #818cf8;
+    --accent-glow: rgba(99, 102, 241, 0.3);
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.1);
+    --success-border: rgba(16, 185, 129, 0.2);
+    --warning: #f59e0b;
+    --warning-bg: rgba(245, 158, 11, 0.1);
+    --warning-border: rgba(245, 158, 11, 0.2);
+    --info: #3b82f6;
+    --info-bg: rgba(59, 130, 246, 0.1);
+    --info-border: rgba(59, 130, 246, 0.2);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.1);
+    --danger-border: rgba(239, 68, 68, 0.2);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --sidebar-width: 280px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px);
+    border-right: 1px solid var(--glass-border);
+    padding: 0;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-brand {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--glass-border);
+    text-align: center;
+}
+
+.sidebar-brand img {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid rgba(99,102,241,0.3);
+    padding: 3px;
+    background: rgba(0,0,0,0.2);
+    margin-bottom: 12px;
+}
+
+.sidebar-brand h2 {
+    font-size: 13px; font-weight: 700;
+    letter-spacing: -0.2px; line-height: 1.4;
+}
+
+.sidebar-brand small {
+    font-size: 11px; color: var(--accent-secondary);
+    text-transform: uppercase; letter-spacing: 0.8px; font-weight: 500;
+}
+
+.sidebar-nav {
+    flex: 1; padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 4px;
+}
+
+.nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: 12px;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    user-select: none;
+    position: relative;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); transform: translateX(4px); }
+.nav-item.active { background: rgba(99,102,241,0.1); color: var(--accent-secondary); border-color: rgba(99,102,241,0.15); }
+.nav-item .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+
+.nav-badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.user-badge {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.user-avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+
+.user-info { flex: 1; min-width: 0; }
+.user-info .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info .reg-no { font-size: 11px; color: var(--text-muted); }
+
+.btn-logout {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 10px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.15);
+    border-radius: 10px; color: #fca5a5;
+    font-size: 13px; font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer; transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-logout:hover { background: rgba(239, 68, 68, 0.15); }
+
+/* ── MAIN ── */
+.main {
+    margin-left: var(--sidebar-width);
+    flex: 1; padding: 32px 40px;
+    position: relative; min-height: 100vh;
+}
+
+.main::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+}
+
+.main > * { position: relative; z-index: 1; }
+
+.page-header { margin-bottom: 32px; }
+.page-header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+.page-header p { color: var(--text-muted); font-size: 15px; }
+
+.section { display: none; animation: fadeIn 0.4s ease; }
+.show { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── STAT CARDS ── */
+.stat-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; margin-bottom: 28px;
+}
+
+.stat-card {
+    padding: 24px; border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    position: relative; overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+
+.stat-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px; border-radius: 3px 3px 0 0;
+}
+
+.stat-card.success::before { background: linear-gradient(90deg, var(--success), #34d399); }
+.stat-card.info::before { background: linear-gradient(90deg, var(--info), #60a5fa); }
+.stat-card.warning::before { background: linear-gradient(90deg, var(--warning), #fbbf24); }
+
+.stat-card .stat-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 16px;
+}
+
+.stat-card.success .stat-icon { background: var(--success-bg); }
+.stat-card.info .stat-icon { background: var(--info-bg); }
+.stat-card.warning .stat-icon { background: var(--warning-bg); }
+
+.stat-card .stat-label { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-card .stat-value { font-size: 22px; font-weight: 700; }
+.stat-card.success .stat-value { color: var(--success); }
+.stat-card.info .stat-value { color: var(--info); }
+.stat-card.warning .stat-value { color: var(--warning); }
+
+/* ── TABLES ── */
+.table-container {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px; overflow: hidden;
+    backdrop-filter: blur(12px); margin-bottom: 24px;
+}
+
+.table-header { padding: 20px 24px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
+.table-header h3 { font-size: 16px; font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; }
+th { padding: 14px 20px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; text-align: left; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--glass-border); }
+td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text-secondary); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── BADGES ── */
+.badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+}
+.badge-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+.badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+.badge-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+
+/* ── CHART ── */
+.chart-container {
+    background: var(--bg-card); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 28px; backdrop-filter: blur(12px);
+    margin-bottom: 24px;
+}
+.chart-container h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+
+/* ── REGISTRATION PANEL ── */
+.reg-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.reg-box {
+    background: var(--bg-card); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 28px; backdrop-filter: blur(12px);
+}
+.reg-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+.subject-list { display: flex; flex-direction: column; gap: 10px; }
+
+.subject-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px; cursor: pointer; transition: all 0.2s ease;
+}
+.subject-item:hover { border-color: rgba(99,102,241,0.2); background: rgba(99,102,241,0.04); }
+.subject-item input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.15); border-radius: 5px; cursor: pointer; position: relative; flex-shrink: 0; transition: all 0.2s ease; }
+.subject-item input[type="checkbox"]:checked { background: var(--accent-primary); border-color: var(--accent-primary); }
+.subject-item input[type="checkbox"]:checked::after { content: '✓'; color: white; font-size: 12px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 700; }
+.subject-item .sub-name { flex: 1; font-size: 14px; font-weight: 500; }
+.subject-item .sub-fee { font-size: 13px; font-weight: 600; color: var(--success); background: var(--success-bg); padding: 2px 10px; border-radius: 6px; }
+
+.payment-options { display: flex; flex-direction: column; gap: 10px; }
+.payment-option { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; cursor: pointer; transition: all 0.2s ease; }
+.payment-option:hover { border-color: rgba(99,102,241,0.2); }
+.payment-option input[type="radio"] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.15); border-radius: 50%; cursor: pointer; position: relative; transition: all 0.2s ease; flex-shrink: 0; }
+.payment-option input[type="radio"]:checked { border-color: var(--accent-primary); }
+.payment-option input[type="radio"]:checked::after { content: ''; width: 8px; height: 8px; background: var(--accent-primary); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.payment-option span { font-size: 14px; font-weight: 500; }
+
+.btn-pay {
+    width: 100%; padding: 14px; margin-top: 20px;
+    background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+    color: white; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif;
+    cursor: pointer; transition: all 0.3s ease;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.3); }
+
+.btn-admit {
+    width: 100%; padding: 14px; margin-top: 12px;
+    background: rgba(16,185,129,0.1); color: var(--success);
+    border: 1px solid var(--success-border);
+    border-radius: 12px; font-size: 14px; font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer; transition: all 0.3s ease;
+    text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-admit:hover { background: rgba(16,185,129,0.2); transform: translateY(-2px); }
+
+/* ── CALENDAR ── */
+.calendar-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 4px; margin-top: 16px;
+}
+.cal-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-day-name { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; padding: 4px; }
+.cal-day {
+    min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    border-radius: 10px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s ease; padding: 6px 4px; gap: 4px; position: relative;
+}
+.cal-day .cal-day-num { font-weight: 600; font-size: 13px; line-height: 1; }
+.cal-day.empty { background: transparent; cursor: default; min-height: 0; }
+.cal-day.normal { background: rgba(255,255,255,0.02); color: var(--text-secondary); }
+.cal-day.normal:hover { background: rgba(255,255,255,0.05); }
+.cal-day.has-exam { background: rgba(99,102,241,0.12); color: var(--accent-secondary); border: 1px solid rgba(99,102,241,0.3); font-weight: 700; }
+.cal-day.has-exam:hover { background: rgba(99,102,241,0.25); transform: scale(1.03); z-index: 2; }
+.cal-day.today { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); font-weight: 700; }
+.cal-day.today.has-exam { background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(99,102,241,0.15)); border-color: rgba(245,158,11,0.4); }
+
+.cal-subject-label {
+    font-size: 9px; font-weight: 700; line-height: 1.15;
+    background: rgba(99,102,241,0.25); color: #c7d2fe;
+    padding: 2px 5px; border-radius: 4px;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-align: center; letter-spacing: 0.2px;
+}
+.cal-day.today .cal-subject-label {
+    background: rgba(245,158,11,0.25); color: #fde68a;
+}
+.cal-subject-time {
+    font-size: 8px; font-weight: 500; color: var(--text-muted); line-height: 1;
+}
+
+.exam-tooltip {
+    background: var(--bg-secondary); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 12px 16px; margin-top: 16px;
+    display: none;
+}
+.exam-tooltip.visible { display: block; animation: fadeIn 0.2s ease; }
+.exam-tooltip h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.exam-tooltip-row { display: flex; gap: 12px; font-size: 13px; color: var(--text-secondary); margin-top: 6px; flex-wrap: wrap; }
+.exam-tooltip-row span { background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 6px; }
+
+.cal-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+.cal-legend .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; display: inline-block; }
+
+/* ── FORM CARD ── */
+.form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 28px;
+    backdrop-filter: blur(12px); margin-bottom: 24px;
+}
+.form-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+
+.form-group select,
+.form-group input,
+.form-group textarea {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; color: var(--text-primary);
+    font-family: 'Inter', sans-serif; font-size: 14px;
+    outline: none; transition: all 0.2s ease;
+}
+.form-group select option { background: #1e293b; }
+.form-group select:focus,
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 100px; }
+
+.btn-submit {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+    color: white; border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif;
+    cursor: pointer; transition: all 0.2s ease;
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99,102,241,0.3); }
+
+/* ── NOTIFICATION BELL ── */
+.notif-bell {
+    position: fixed; bottom: 32px; right: 32px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+    z-index: 200; transition: all 0.2s ease;
+}
+.notif-bell:hover { transform: scale(1.1); }
+.notif-count {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--danger); color: white;
+    font-size: 10px; font-weight: 700;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.notif-panel {
+    position: fixed; bottom: 96px; right: 32px;
+    width: 320px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 16px;
+    z-index: 200; display: none;
+    animation: fadeIn 0.2s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.notif-panel.visible { display: block; }
+.notif-panel h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+.notif-item {
+    display: flex; gap: 10px; padding: 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 6px; font-size: 13px;
+}
+.notif-icon { font-size: 18px; flex-shrink: 0; }
+.notif-msg { color: var(--text-secondary); line-height: 1.4; }
+
+/* ── SEAT CARD ── */
+.seat-card {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 20px 24px;
+    background: rgba(99,102,241,0.1);
+    border: 2px solid rgba(99,102,241,0.3);
+    border-radius: 16px; gap: 6px;
+    margin-right: 12px; margin-bottom: 12px;
+}
+.seat-room { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.seat-num { font-size: 32px; font-weight: 800; color: var(--accent-secondary); line-height: 1; }
+.seat-sub { font-size: 12px; color: var(--text-secondary); }
+
+/* ── MOBILE ── */
+.mobile-header {
+    display: none; position: fixed;
+    top: 0; left: 0; right: 0; z-index: 200;
+    background: var(--glass-bg); backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 12px 20px; align-items: center; justify-content: space-between;
+}
+.hamburger { background: none; border: none; color: var(--text-primary); font-size: 24px; cursor: pointer; }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+
+@media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.show { display: block; }
+    .mobile-header { display: flex; }
+    .main { margin-left: 0; padding: 80px 20px 32px; }
+    .stat-cards { grid-template-columns: 1fr; }
+    .reg-panel { grid-template-columns: 1fr; }
+    .notif-panel { right: 16px; left: 16px; width: auto; }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+<!-- Notification Bell -->
+<div class="notif-bell" onclick="toggleNotifs()" title="Notifications">
+    🔔
+    {% if unread_count > 0 %}
+    <div class="notif-count">{{ unread_count }}</div>
+    {% endif %}
+</div>
+
+<div class="notif-panel" id="notifPanel">
+    <h4>🔔 Notifications</h4>
+    {% if notifications %}
+        {% for n in notifications %}
+        <div class="notif-item">
+            <span class="notif-icon">{{ n.icon }}</span>
+            <span class="notif-msg">{{ n.message }}</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--text-muted); font-size:13px; text-align:center; padding:12px 0;">All caught up! ✅</p>
+    {% endif %}
+</div>
+
+<!-- Mobile Header -->
+<div class="mobile-header">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <span style="font-weight:600; font-size:14px;">OUTR Student Portal</span>
+    <div style="width:24px;"></div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <img src="/static/images/logo.png" alt="OUTR Logo">
+        <h2>Odisha University of Technology and Research</h2>
+        <small>Student Portal</small>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-item active" id="nav-dash" onclick="openTab('dash', this)">
+            <span class="nav-icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" id="nav-status" onclick="openTab('status', this)">
+            <span class="nav-icon">📋</span> My Status
+        </div>
+        <div class="nav-item" id="nav-graph" onclick="openTab('graph', this)">
+            <span class="nav-icon">📈</span> Attendance
+        </div>
+        <div class="nav-item" id="nav-calendar" onclick="openTab('calendar', this)">
+            <span class="nav-icon">📅</span> Exam Calendar
+        </div>
+        <div class="nav-item" id="nav-seats" onclick="openTab('seats', this)">
+            <span class="nav-icon">🪑</span> My Seat
+        </div>
+        <div class="nav-item" id="nav-tickets" onclick="openTab('tickets', this)">
+            <span class="nav-icon">🎫</span> Helpdesk
+            {% if tickets|length > 0 %}
+            <span class="nav-badge">{{ tickets|length }}</span>
+            {% endif %}
+        </div>
+        <div class="nav-item" id="nav-medical" onclick="openTab('medical', this)">
+            <span class="nav-icon">🏥</span> Medical Leave
+        </div>
+        <div class="nav-item" id="nav-register" onclick="openTab('register', this)">
+            <span class="nav-icon">📝</span> Registration
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-badge">
+            <div class="user-avatar">{{ request.user.first_name|first }}</div>
+            <div class="user-info">
+                <div class="name">{{ student_name }}</div>
+                <div class="reg-no">{{ request.user.username }}</div>
+            </div>
+        </div>
+        <a href="/logout/" class="btn-logout">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign Out
+        </a>
+    </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+    <div class="page-header">
+        <h1 id="pageTitle">Welcome, {{ student_name }} 👋</h1>
+        <p>Registration No: {{ request.user.username }}</p>
+    </div>
+
+    <!-- ── DASHBOARD TAB ── -->
+    <div id="dash" class="section show">
+        <div class="stat-cards">
+            <div class="stat-card success">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-label">Eligibility</div>
+                <div class="stat-value">
+                    {% if eligible %} ✔ Eligible {% else %} ✖ Not Eligible {% endif %}
+                </div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-icon">📚</div>
+                <div class="stat-label">Subjects</div>
+                <div class="stat-value">{{ attendance|length }}</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">📄</div>
+                <div class="stat-label">Registration Status</div>
+                <div class="stat-value">
+                    {% if registration and registration.is_paid %}✔ Registered{% else %}Pending{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="table-container">
+            <div class="table-header"><h3>⚡ Quick Actions</h3></div>
+            <div style="padding: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-submit" onclick="openTab('calendar', document.getElementById('nav-calendar'))">📅 View Exam Calendar</button>
+                <button class="btn-submit" style="background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid var(--success-border);" onclick="openTab('tickets', document.getElementById('nav-tickets'))">🎫 Raise a Ticket</button>
+                <button class="btn-submit" style="background: rgba(59,130,246,0.1); color: var(--info); border: 1px solid var(--info-border);" onclick="openTab('medical', document.getElementById('nav-medical'))">🏥 Medical Leave</button>
+                {% if can_download %}
+                <a href="/admit_card.pdf" target="_blank" download="admit_card.pdf" class="btn-submit" style="background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid var(--success-border); text-decoration: none;">🎟️ Download Admit Card</a>
+                {% elif admit_status == 'pending' %}
+                <span class="btn-submit" style="background: rgba(245,158,11,0.08); color: var(--warning); border: 1px solid var(--warning-border); cursor:default;">⏳ Documents Under Review</span>
+                {% elif admit_status == 'verified' %}
+                <span class="btn-submit" style="background: rgba(59,130,246,0.08); color: var(--info); border: 1px solid var(--info-border); cursor:default;">🔍 Verified — Awaiting Admin</span>
+                {% elif admit_status == 'rejected' %}
+                <span class="btn-submit" style="background: rgba(239,68,68,0.08); color: var(--danger); border: 1px solid var(--danger-border); cursor:default;">❌ Rejected — Contact Advisor</span>
+                {% elif admit_status == 'approved' %}
+                <span class="btn-submit" style="background: rgba(245,158,11,0.08); color: var(--warning); border: 1px solid var(--warning-border); cursor:default;">✅ Approved — Downloads Not Open Yet</span>
+                {% else %}
+                <span class="btn-submit" style="background: rgba(255,255,255,0.03); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.06); cursor:default;">📄 Register First to Get Admit Card</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── STATUS TAB ── -->
+    <div id="status" class="section">
+        <div class="table-container">
+            <div class="table-header"><h3>Subject-wise Eligibility Status</h3></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Attendance %</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in attendance %}
+                    <tr>
+                        <td style="color:var(--text-primary); font-weight:500;">{{ att.subject.name }}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="flex:1; height:6px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden;">
+                                    <div style="width:{{ att.percentage }}%; height:100%; border-radius:4px; background:{% if att.percentage >= 75 %}var(--success){% elif att.percentage >= 60 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+                                </div>
+                                <span style="font-weight:600; {% if att.percentage >= 75 %}color:var(--success){% elif att.percentage >= 60 %}color:var(--warning){% else %}color:var(--danger){% endif %};">{{ att.percentage }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if att.percentage >= 75 %}
+                            <span class="badge badge-success">✔ Eligible</span>
+                            {% elif att.percentage >= 60 %}
+                            <span class="badge badge-warning">⚠ Borderline</span>
+                            {% else %}
+                            <span class="badge badge-danger">✖ Not Eligible</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── ATTENDANCE CHART TAB ── -->
+    <div id="graph" class="section">
+        <div class="chart-container">
+            <h3>📊 Attendance Overview</h3>
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+
+    <!-- ── EXAM CALENDAR TAB ── -->
+    <div id="calendar" class="section">
+        <div class="form-card">
+            <h3>📅 Exam Calendar</h3>
+            <div id="calNav" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                <button onclick="prevMonth()" style="background:rgba(255,255,255,0.06); border:none; border-radius:8px; padding:8px 14px; color:var(--text-primary); cursor:pointer; font-size:16px;">‹</button>
+                <span id="calTitle" style="font-weight:700; font-size:16px;"></span>
+                <button onclick="nextMonth()" style="background:rgba(255,255,255,0.06); border:none; border-radius:8px; padding:8px 14px; color:var(--text-primary); cursor:pointer; font-size:16px;">›</button>
+            </div>
+            <div class="cal-header">
+                <div class="cal-day-name">Sun</div>
+                <div class="cal-day-name">Mon</div>
+                <div class="cal-day-name">Tue</div>
+                <div class="cal-day-name">Wed</div>
+                <div class="cal-day-name">Thu</div>
+                <div class="cal-day-name">Fri</div>
+                <div class="cal-day-name">Sat</div>
+            </div>
+            <div id="calGrid" class="calendar-grid"></div>
+            <div id="examTooltip" class="exam-tooltip"></div>
+
+            <div class="cal-legend" style="margin-top:16px;">
+                <div><span class="dot" style="background:var(--accent-secondary);"></span>Exam Day</div>
+                <div><span class="dot" style="background:var(--warning);"></span>Today</div>
+            </div>
+        </div>
+
+        <!-- Upcoming Exams List -->
+        <div class="table-container">
+            <div class="table-header"><h3>📋 Upcoming Exams</h3></div>
+            <table>
+                <thead>
+                    <tr><th>Subject</th><th>Date</th><th>Time</th><th>Room</th><th>Export</th></tr>
+                </thead>
+                <tbody id="examList">
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">Loading exam schedule...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── MY SEAT TAB ── -->
+    <div id="seats" class="section">
+        <div class="form-card">
+            <h3>🪑 My Exam Seat Allocations</h3>
+            {% if seat_allocs %}
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;">
+                {% for s in seat_allocs %}
+                <div class="seat-card">
+                    <div class="seat-room">{{ s.room }}</div>
+                    <div class="seat-num">{{ s.seat_number }}</div>
+                    <div class="seat-sub">{{ s.subject.code }}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Row {{ s.row }}, Col {{ s.col }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:40px; color:var(--text-muted);">
+                <div style="font-size:48px; margin-bottom:12px;">🪑</div>
+                <p>No seat allocations yet. The admin will generate seats after registration closes.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── HELPDESK TICKETS TAB ── -->
+    <div id="tickets" class="section">
+        <div class="form-card">
+            <h3>🎫 Raise a Support Ticket</h3>
+            <form method="POST" action="/raise-ticket/">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="payment">💳 Payment Issue</option>
+                        <option value="attendance">📊 Attendance Dispute</option>
+                        <option value="registration">📝 Registration Problem</option>
+                        <option value="admit_card">🎟️ Admit Card Issue</option>
+                        <option value="other">❓ Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject / Title</label>
+                    <input type="text" name="subject_desc" placeholder="Brief description of your issue" required>
+                </div>
+                <div class="form-group">
+                    <label>Detailed Description</label>
+                    <textarea name="description" placeholder="Explain the problem in detail..." required></textarea>
+                </div>
+                <button type="submit" class="btn-submit">📤 Submit Ticket</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header"><h3>My Support Tickets</h3></div>
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Category</th><th>Subject</th><th>Status</th><th>Date</th><th>Advisor Note</th></tr>
+                </thead>
+                <tbody>
+                    {% for t in tickets %}
+                    <tr>
+                        <td style="font-weight:600; color:var(--text-primary);">#{{ t.id }}</td>
+                        <td><span class="badge badge-info">{{ t.get_category_display }}</span></td>
+                        <td>{{ t.subject_desc }}</td>
+                        <td>
+                            {% if t.status == 'open' %}<span class="badge badge-warning">🔴 Open</span>
+                            {% elif t.status == 'in_progress' %}<span class="badge badge-info">🔵 In Progress</span>
+                            {% else %}<span class="badge badge-success">✅ Resolved</span>{% endif %}
+                        </td>
+                        <td style="font-size:12px; color:var(--text-muted);">{{ t.created_at|date:"d M Y" }}</td>
+                        <td style="font-size:13px; color:var(--text-secondary);">{{ t.advisor_note|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">No tickets raised yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── MEDICAL LEAVE TAB ── -->
+    <div id="medical" class="section">
+        <div class="form-card">
+            <h3>🏥 Submit Medical Leave Application</h3>
+            <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">If your attendance is below 75% due to a medical emergency, upload your certificate for advisor review. Approved leaves override the attend card blockage.</p>
+            <form method="POST" action="/upload-medical/" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Subject (Optional — leave blank for all subjects)</label>
+                    <select name="subject_id">
+                        <option value="">All Subjects</option>
+                        {% for sub in subjects %}
+                        <option value="{{ sub.id }}">{{ sub.name }} ({{ sub.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea name="reason" placeholder="Describe your medical situation..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Medical Certificate (PDF / Image)</label>
+                    <input type="file" name="certificate" accept=".pdf,.jpg,.jpeg,.png" required style="cursor:pointer;">
+                </div>
+                <button type="submit" class="btn-submit">📤 Submit Application</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header"><h3>My Medical Applications</h3></div>
+            <table>
+                <thead>
+                    <tr><th>Subject</th><th>Reason</th><th>Status</th><th>Submitted</th><th>Advisor Note</th></tr>
+                </thead>
+                <tbody>
+                    {% for m in medical_leaves %}
+                    <tr>
+                        <td style="font-weight:600;">{{ m.subject.name|default:"All Subjects" }}</td>
+                        <td>{{ m.reason|truncatechars:50 }}</td>
+                        <td>
+                            {% if m.status == 'pending' %}<span class="badge badge-warning">⏳ Pending</span>
+                            {% elif m.status == 'approved' %}<span class="badge badge-success">✅ Approved</span>
+                            {% else %}<span class="badge badge-danger">❌ Rejected</span>{% endif %}
+                        </td>
+                        <td style="font-size:12px; color:var(--text-muted);">{{ m.submitted_at|date:"d M Y" }}</td>
+                        <td style="font-size:13px; color:var(--text-secondary);">{{ m.advisor_note|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No medical applications submitted.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── REGISTRATION TAB ── -->
+    <div id="register" class="section">
+        <div class="reg-panel">
+            <div class="reg-box">
+                <h3>👤 Academic Details</h3>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top:12px; margin-bottom: 24px;">
+                    <div>
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Branch Name</label>
+                        <select id="reg-branch" required style="width:100%; padding:10px 14px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; color:white; font-size:13px;">
+                            <option value="" style="background:#111827;" disabled {% if not request.user.profile.branch %}selected{% endif %}>Select Branch</option>
+                            <option value="Computer Science and Engineering" style="background:#111827;" {% if request.user.profile.branch == 'Computer Science and Engineering' %}selected{% endif %}>Computer Science and Engineering</option>
+                            <option value="Information Technology" style="background:#111827;" {% if request.user.profile.branch == 'Information Technology' %}selected{% endif %}>Information Technology</option>
+                            <option value="Electrical Engineering" style="background:#111827;" {% if request.user.profile.branch == 'Electrical Engineering' %}selected{% endif %}>Electrical Engineering</option>
+                            <option value="Mechanical Engineering" style="background:#111827;" {% if request.user.profile.branch == 'Mechanical Engineering' %}selected{% endif %}>Mechanical Engineering</option>
+                            <option value="Civil Engineering" style="background:#111827;" {% if request.user.profile.branch == 'Civil Engineering' %}selected{% endif %}>Civil Engineering</option>
+                            <option value="Biotechnology" style="background:#111827;" {% if request.user.profile.branch == 'Biotechnology' %}selected{% endif %}>Biotechnology</option>
+                            <option value="Textile Engineering" style="background:#111827;" {% if request.user.profile.branch == 'Textile Engineering' %}selected{% endif %}>Textile Engineering</option>
+                            <option value="Architecture" style="background:#111827;" {% if request.user.profile.branch == 'Architecture' %}selected{% endif %}>Architecture</option>
+                            <option value="Instrumentation and Electronics Engineering" style="background:#111827;" {% if request.user.profile.branch == 'Instrumentation and Electronics Engineering' %}selected{% endif %}>Instrumentation and Electronics</option>
+                            <option value="Fashion & Apparel Technology" style="background:#111827;" {% if request.user.profile.branch == 'Fashion & Apparel Technology' %}selected{% endif %}>Fashion & Apparel Technology</option>
+                            <option value="Plan" style="background:#111827;" {% if request.user.profile.branch == 'Plan' %}selected{% endif %}>Plan</option>
+                            <option value="MCA" style="background:#111827;" {% if request.user.profile.branch == 'MCA' %}selected{% endif %}>MCA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Semester</label>
+                        <select id="reg-semester" required style="width:100%; padding:10px 14px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; color:white; font-size:13px;">
+                            <option value="1" style="background:#111827;">1st Semester</option>
+                            <option value="2" style="background:#111827;">2nd Semester</option>
+                            <option value="3" style="background:#111827;">3rd Semester</option>
+                            <option value="4" style="background:#111827;">4th Semester</option>
+                            <option value="5" style="background:#111827;" selected>5th Semester</option>
+                            <option value="6" style="background:#111827;">6th Semester</option>
+                            <option value="7" style="background:#111827;">7th Semester</option>
+                            <option value="8" style="background:#111827;">8th Semester</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>📚 Select Subjects</h3>
+                <div class="subject-list">
+                    {% for att in attendance %}
+                    <label class="subject-item">
+                        <input type="checkbox" name="subjects" value="{{ att.subject.id }}">
+                        <span class="sub-name">{{ att.subject.name }}</span>
+                        <span class="sub-fee">₹100</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div id="totalFeeDisplay" style="margin-top:16px; padding:12px 16px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.15); border-radius:10px; font-weight:700; color:var(--accent-secondary);">
+                    Total: ₹0
+                </div>
+            </div>
+
+            <div class="reg-box">
+                <h3>💳 Payment Method</h3>
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="UPI">
+                        <span>📱 UPI (GPay / PhonePe)</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="Card">
+                        <span>💳 Debit / Credit Card</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="NetBanking">
+                        <span>🏦 Net Banking</span>
+                    </label>
+                </div>
+
+                <button class="btn-pay" onclick="payNow()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    Pay with Razorpay
+                </button>
+                <button class="btn-pay" style="margin-top:8px; background: rgba(99,102,241,0.1); color: var(--accent-secondary); border: 1px solid rgba(99,102,241,0.3);" onclick="bypassPayment()">
+                    ⚡ Skip Payment (Testing Bypass)
+                </button>
+
+                {% if can_download %}
+                <a href="/admit_card.pdf" target="_blank" download="admit_card.pdf" class="btn-admit" style="margin-top:12px;">
+                    🎟️ Download Admit Card
+                </a>
+                {% elif admit_status == 'pending' %}
+                <div style="margin-top:12px; padding:14px; background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.15); border-radius:12px; text-align:center; color:var(--warning); font-size:13px; font-weight:600;">
+                    ⏳ Your documents are under review by the advisor
+                </div>
+                {% elif admit_status == 'verified' %}
+                <div style="margin-top:12px; padding:14px; background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.15); border-radius:12px; text-align:center; color:var(--info); font-size:13px; font-weight:600;">
+                    🔍 Verified — Waiting for admin to enable downloads
+                </div>
+                {% elif admit_status == 'approved' %}
+                <div style="margin-top:12px; padding:14px; background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.15); border-radius:12px; text-align:center; color:var(--accent-secondary); font-size:13px; font-weight:600;">
+                    ✅ Approved — Downloads will open soon
+                </div>
+                {% elif admit_status == 'rejected' %}
+                <div style="margin-top:12px; padding:14px; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.15); border-radius:12px; text-align:center; color:var(--danger); font-size:13px; font-weight:600;">
+                    ❌ Rejected — Please contact your advisor
+                </div>
+                {% else %}
+                <div style="margin-top:12px; padding:14px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:12px; text-align:center; color:var(--text-muted); font-size:13px;">
+                    📄 Admit Card will be available after payment and verification
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<!-- Chart.js initialization -->
+<script>
+const labels = JSON.parse('{{ labels|escapejs }}');
+const data = JSON.parse('{{ data|escapejs }}');
+const examEvents = JSON.parse('{{ exam_events|escapejs }}');
+
+const colors = data.map(v => v < 75 ? 'rgba(239,68,68,0.85)' : 'rgba(16,185,129,0.85)');
+const borderColors = data.map(v => v < 75 ? 'rgba(239,68,68,1)' : 'rgba(16,185,129,1)');
+
+new Chart(document.getElementById('myChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Attendance %',
+            data: data,
+            backgroundColor: colors,
+            borderColor: borderColors,
+            borderWidth: 1,
+            borderRadius: 8,
+            borderSkipped: false,
+            barThickness: 22
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(17, 24, 39, 0.95)',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                titleFont: { family: 'Inter' },
+                bodyFont: { family: 'Inter' },
+                padding: 12, cornerRadius: 8,
+                callbacks: { label: ctx => ctx.parsed.x + '%' }
+            }
+        },
+        scales: {
+            x: { max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94a3b8', font: { family: 'Inter', size: 12 } } },
+            y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { family: 'Inter', size: 13, weight: '500' } } }
+        }
+    }
+});
+</script>
+
+<!-- Calendar Logic -->
+<script>
+let currentDate = new Date();
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calTitle').textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+
+    const examDays = {};
+    examEvents.forEach(ev => {
+        const d = new Date(ev.date);
+        if (d.getFullYear() === year && d.getMonth() === month) {
+            const key = d.getDate();
+            if (!examDays[key]) examDays[key] = [];
+            examDays[key].push(ev);
+        }
+    });
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+        const hasExam = examDays[d];
+        let cls = hasExam ? 'has-exam' : 'normal';
+        if (isToday) cls = 'today' + (hasExam ? ' has-exam' : '');
+        const click = hasExam ? `showExamTip(${JSON.stringify(JSON.stringify(hasExam))})` : '';
+
+        let subjectLabels = '';
+        if (hasExam) {
+            hasExam.forEach(ev => {
+                // Truncate long names to fit the cell
+                const shortName = ev.title.length > 12 ? ev.title.substring(0, 11) + '…' : ev.title;
+                subjectLabels += `<span class="cal-subject-label" title="${ev.title}">${shortName}</span>`;
+                subjectLabels += `<span class="cal-subject-time">${ev.time}</span>`;
+            });
+        }
+
+        html += `<div class="cal-day ${cls}" onclick="${click}" title="${hasExam ? hasExam.map(e=>e.title + ' — ' + e.date + ' ' + e.time).join('\n') : ''}">
+            <span class="cal-day-num">${d}</span>
+            ${subjectLabels}
+        </div>`;
+    }
+
+    document.getElementById('calGrid').innerHTML = html;
+
+    // Populate exam list
+    const upcoming = examEvents.slice().sort((a,b) => new Date(a.date)-new Date(b.date));
+    let listHtml = '';
+    upcoming.forEach(ev => {
+        const gcLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}&dates=${ev.date.replace(/-/g,'')}&details=OUTR+Exam&location=${encodeURIComponent(ev.room)}`;
+        listHtml += `<tr>
+            <td style="color:var(--text-primary); font-weight:500;">${ev.title}</td>
+            <td>${ev.date}</td>
+            <td>${ev.time}</td>
+            <td>${ev.room}</td>
+            <td><a href="${gcLink}" target="_blank" style="font-size:12px; color:var(--accent-secondary); text-decoration:none;">📅 Add to Google</a></td>
+        </tr>`;
+    });
+    document.getElementById('examList').innerHTML = listHtml || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No exam schedule available.</td></tr>';
+}
+
+function showExamTip(jsonStr) {
+    const exams = JSON.parse(jsonStr);
+    const tip = document.getElementById('examTooltip');
+    let html = exams.map(e => `
+        <h4>📘 ${e.title}</h4>
+        <div class="exam-tooltip-row">
+            <span>📅 ${e.date}</span>
+            <span>⏰ ${e.time}</span>
+            <span>🏛️ ${e.room}</span>
+        </div>
+    `).join('<hr style="border-color:var(--glass-border); margin:10px 0;">');
+    tip.innerHTML = html;
+    tip.classList.add('visible');
+}
+
+function prevMonth() { currentDate.setMonth(currentDate.getMonth()-1); renderCalendar(); document.getElementById('examTooltip').classList.remove('visible'); }
+function nextMonth() { currentDate.setMonth(currentDate.getMonth()+1); renderCalendar(); document.getElementById('examTooltip').classList.remove('visible'); }
+
+renderCalendar();
+</script>
+
+<!-- Tab Navigation -->
+<script>
+function openTab(tab, navElement) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("show"));
+    document.getElementById(tab).classList.add("show");
+    if (navElement) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        navElement.classList.add("active");
+    }
+    const titles = {
+        dash: 'Welcome, {{ student_name }} 👋',
+        status: 'My Eligibility Status',
+        graph: 'Attendance Overview',
+        calendar: 'Exam Calendar',
+        seats: 'My Exam Seats',
+        tickets: 'Helpdesk',
+        medical: 'Medical Leave',
+        register: 'Exam Registration'
+    };
+    document.getElementById('pageTitle').textContent = titles[tab] || '';
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function toggleNotifs() {
+    document.getElementById('notifPanel').classList.toggle('visible');
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.notif-bell') && !e.target.closest('.notif-panel')) {
+        document.getElementById('notifPanel').classList.remove('visible');
+    }
+});
+</script>
+
+<!-- Fee Calculator -->
+<script>
+document.querySelectorAll('input[name="subjects"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+        const count = document.querySelectorAll('input[name="subjects"]:checked').length;
+        document.getElementById('totalFeeDisplay').textContent = `Total: ₹${count * 100}`;
+    });
+});
+</script>
+
+<!-- Razorpay Payment -->
+<script>
+function payNow() {
+    let subjects = [];
+    document.querySelectorAll('input[name="subjects"]:checked').forEach(cb => subjects.push(cb.value));
+    if (subjects.length === 0) { alert("Select at least one subject"); return; }
+    
+    let branch = document.getElementById("reg-branch").value;
+    if (!branch) { alert("Please select your Branch Name"); return; }
+    let semester = document.getElementById("reg-semester").value;
+    
+    let paymentMethod = document.querySelector('input[name="payment"]:checked');
+    let paymentValue = paymentMethod ? paymentMethod.value : "Card";
+
+    fetch(`/create_payment/?${subjects.map(s => 'subjects[]=' + s).join('&')}`)
+    .then(res => res.json())
+    .then(data => {
+        var options = {
+            "key": "rzp_test_Sb4B1Eugwh1zxE",
+            "amount": data.amount * 100,
+            "currency": "INR",
+            "name": "OUTR Exam",
+            "description": "Exam Fee",
+            "order_id": data.order_id,
+            "handler": function (response) {
+                alert("✅ Payment Successful");
+                submitRegistrationForm(subjects, paymentValue, branch, semester);
+            },
+            "modal": { "ondismiss": function () { alert("❌ Payment Cancelled"); } }
+        };
+        var rzp = new Razorpay(options);
+        rzp.on('payment.failed', function () {
+            alert("⚠️ Payment Failed (Demo Mode)");
+        });
+        rzp.open();
+    });
+}
+
+function bypassPayment() {
+    let subjects = [];
+    document.querySelectorAll('input[name="subjects"]:checked').forEach(cb => subjects.push(cb.value));
+    if (subjects.length === 0) { alert("Select at least one subject"); return; }
+    
+    let branch = document.getElementById("reg-branch").value;
+    if (!branch) { alert("Please select your Branch Name"); return; }
+    let semester = document.getElementById("reg-semester").value;
+    
+    let paymentMethod = document.querySelector('input[name="payment"]:checked');
+    let paymentValue = paymentMethod ? paymentMethod.value : "Card (Bypassed)";
+    
+    submitRegistrationForm(subjects, paymentValue, branch, semester);
+}
+
+function submitRegistrationForm(subjects, paymentValue, branch, semester) {
+    let form = document.createElement("form");
+    form.method = "POST";
+    form.action = "/register_exam/";
+    
+    let csrfInput = document.createElement("input");
+    csrfInput.type = "hidden";
+    csrfInput.name = "csrfmiddlewaretoken";
+    csrfInput.value = "{{ csrf_token }}";
+    form.appendChild(csrfInput);
+    
+    subjects.forEach(sub => {
+        let input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "subjects";
+        input.value = sub;
+        form.appendChild(input);
+    });
+    
+    let paymentInput = document.createElement("input");
+    paymentInput.type = "hidden";
+    paymentInput.name = "payment";
+    paymentInput.value = paymentValue;
+    form.appendChild(paymentInput);
+    
+    let branchInput = document.createElement("input");
+    branchInput.type = "hidden";
+    branchInput.name = "branch";
+    branchInput.value = branch;
+    form.appendChild(branchInput);
+    
+    let semInput = document.createElement("input");
+    semInput.type = "hidden";
+    semInput.name = "semester";
+    semInput.value = semester;
+    form.appendChild(semInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+</body>
+</html>

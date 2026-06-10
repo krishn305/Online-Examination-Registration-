@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OUTR — Student Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg-primary: #0a0e1a;
+    --glass-bg: rgba(17, 24, 39, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --accent-primary: #6366f1;
+    --accent-secondary: #818cf8;
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.1);
+    --success-border: rgba(16, 185, 129, 0.2);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.1);
+    --danger-border: rgba(239, 68, 68, 0.2);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+}
+
+.bg-orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); opacity: 0.3; pointer-events: none;
+}
+.bg-orb-1 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(99,102,241,0.3), transparent 70%);
+    top: -100px; right: -50px;
+}
+.bg-orb-2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(16,185,129,0.2), transparent 70%);
+    bottom: -80px; left: -50px;
+}
+
+.verify-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.6s ease forwards;
+    opacity: 0;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.verify-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.verify-header img {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid rgba(99,102,241,0.3);
+    padding: 3px;
+    background: rgba(0,0,0,0.2);
+    margin-bottom: 12px;
+}
+
+.verify-header h1 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.verify-header p {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Status Badge */
+.status-badge {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px;
+    border-radius: 16px; margin-bottom: 24px;
+    font-size: 18px; font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.status-badge.legitimate {
+    background: var(--success-bg);
+    border: 2px solid var(--success-border);
+    color: var(--success);
+}
+
+.status-badge.not-found {
+    background: var(--danger-bg);
+    border: 2px solid var(--danger-border);
+    color: var(--danger);
+}
+
+.status-icon {
+    font-size: 28px;
+}
+
+/* Student Photo */
+.student-photo-wrap {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.student-photo {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 3px solid rgba(99,102,241,0.4);
+    background: rgba(99,102,241,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; font-weight: 800;
+    color: var(--accent-secondary);
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.student-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+}
+
+/* Info Rows */
+.info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+}
+
+.info-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Subject chips */
+.subject-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.subject-chip {
+    padding: 6px 14px;
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-secondary);
+}
+
+.section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.footer-text {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Not Found State */
+.not-found-wrap {
+    text-align: center;
+    padding: 40px 0;
+}
+
+.not-found-icon {
+    font-size: 72px;
+    margin-bottom: 16px;
+}
+
+.not-found-wrap h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--danger);
+}
+
+.not-found-wrap p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<div class="verify-card">
+    <div class="verify-header">
+        <img src="/static/images/logo.png" alt="OUTR Logo">
+        <h1>Odisha University of Technology and Research</h1>
+        <p>QR Code — Student Verification Portal</p>
+    </div>
+
+    {% if found %}
+
+    <!-- Status Badge -->
+    <div class="status-badge legitimate">
+        <span class="status-icon">✅</span>
+        <span>LEGITIMATE STUDENT</span>
+    </div>
+
+    <!-- Student Photo -->
+    <div class="student-photo-wrap">
+        <div class="student-photo">
+            {% if profile.photo %}
+                <img src="{{ profile.photo.url }}" alt="Student Photo">
+            {% else %}
+                {{ student.first_name|first }}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Student Info -->
+    <div class="info-grid">
+        <div class="info-row">
+            <span class="info-label">Full Name</span>
+            <span class="info-value">{{ student.first_name }} {{ student.last_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Registration No.</span>
+            <span class="info-value">{{ student.username }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Branch</span>
+            <span class="info-value">{{ profile.branch }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Semester</span>
+            <span class="info-value">{{ profile.semester }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Status</span>
+            <span class="info-value" style="color: var(--success);">
+                {% if registration.status == 'approved' %}✅ Approved
+                {% elif registration.status == 'verified' %}🔵 Verified
+                {% elif registration.status == 'pending' %}⏳ Pending
+                {% else %}❌ Rejected{% endif %}
+            </span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Payment</span>
+            <span class="info-value" style="color: var(--success);">₹{{ registration.total_fee }} — {{ registration.payment_method }}</span>
+        </div>
+    </div>
+
+    <!-- Registered Subjects -->
+    <div class="section-title">Registered Subjects</div>
+    <div class="subject-chips">
+        {% for sub in subjects %}
+        <span class="subject-chip">{{ sub.code }} — {{ sub.name }}</span>
+        {% endfor %}
+    </div>
+
+    <div class="footer-text">
+        Verified via OUTR Examination System — QR Hash: {{ registration.qr_hash }}<br>
+        This is an authentic verification from the university database.
+    </div>
+
+    {% else %}
+
+    <!-- Not Found -->
+    <div class="status-badge not-found">
+        <span class="status-icon">❌</span>
+        <span>NOT FOUND</span>
+    </div>
+
+    <div class="not-found-wrap">
+        <div class="not-found-icon">🚫</div>
+        <h2>Invalid QR Code</h2>
+        <p>This QR code does not match any registered student in the OUTR Examination System. The student may not be legitimate or the code may be tampered with.</p>
+    </div>
+
+    <div class="footer-text">
+        OUTR Examination Verification System<br>
+        If you believe this is an error, contact the Examination Cell.
+    </div>
+
+    {% endif %}
+</div>
+
+</body>
+</html>

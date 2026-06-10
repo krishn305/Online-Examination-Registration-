@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admit Card</title>
+<style>
+    @page {
+        size: A4;
+        margin: 0.8cm;
+    }
+
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #111;
+        font-size: 10px;
+    }
+
+    h1 {
+        font-size: 14px;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin: 0 0 1px 0;
+    }
+
+    h2 {
+        font-size: 11px;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 4px 0 0;
+        padding: 2px 0;
+        border-top: 1px solid #999;
+        border-bottom: 1px solid #999;
+    }
+
+    .college-sub {
+        text-align: center;
+        font-size: 8px;
+        color: #555;
+        margin: 1px 0 3px;
+    }
+
+    hr {
+        border: none;
+        border-top: 2px solid #000;
+        margin: 6px 0;
+    }
+
+    hr.thin {
+        border-top: 1px solid #000;
+    }
+
+    .header-row {
+        width: 100%;
+        margin-bottom: 4px;
+    }
+
+    .header-row td {
+        vertical-align: top;
+        border: none;
+        padding: 0;
+    }
+
+    .header-left {
+        width: 15%;
+        text-align: center;
+    }
+
+    .header-center {
+        width: 60%;
+        text-align: center;
+    }
+
+    .header-right {
+        width: 25%;
+        text-align: center;
+    }
+
+    .info-row {
+        margin: 2px 0;
+        font-size: 10px;
+    }
+
+    .info-row b {
+        display: inline-block;
+        width: 120px;
+    }
+
+    .section-title {
+        font-size: 10px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #333;
+        margin: 8px 0 4px;
+    }
+
+    table.subjects {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 6px;
+    }
+
+    table.subjects th {
+        background: #ddd;
+        border: 1px solid #333;
+        padding: 4px 5px;
+        font-size: 8px;
+        font-weight: bold;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
+    table.subjects td {
+        border: 1px solid #777;
+        padding: 4px 5px;
+        font-size: 9px;
+        text-align: center;
+    }
+
+    .green { color: #006400; font-weight: bold; }
+    .red { color: #8b0000; font-weight: bold; }
+    .blue { color: #004499; font-weight: bold; }
+
+    ol.instructions {
+        padding-left: 18px;
+        margin: 2px 0 6px;
+    }
+
+    ol.instructions li {
+        font-size: 8px;
+        color: #333;
+        line-height: 1.5;
+    }
+
+    table.sigs {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 5px;
+        page-break-inside: avoid;
+    }
+
+    table.sigs td {
+        width: 33%;
+        text-align: center;
+        padding: 6px 8px;
+        vertical-align: bottom;
+        font-size: 8px;
+        border: none;
+    }
+
+    .sig-label {
+        border-top: 1px solid #555;
+        padding-top: 3px;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #333;
+    }
+
+    .sig-sub {
+        font-size: 7px;
+        color: #777;
+    }
+
+    .footer-text {
+        text-align: center;
+        font-size: 7px;
+        color: #999;
+        margin-top: 8px;
+        padding-top: 4px;
+        border-top: 1px solid #ccc;
+    }
+
+    .qr-section {
+        text-align: center;
+        padding: 4px;
+    }
+
+    .qr-section img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .qr-label {
+        font-size: 6px;
+        color: #777;
+        margin-top: 2px;
+    }
+
+    .photo-section img {
+        width: 70px;
+        height: 80px;
+        border: 1px solid #999;
+    }
+
+    .photo-placeholder {
+        width: 70px;
+        height: 80px;
+        border: 1px solid #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 7px;
+        color: #999;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- Header: Logo | College Name | QR Code -->
+<table class="header-row" cellpadding="0" cellspacing="0">
+<tr>
+    <td class="header-left">
+        <img src="file:///{{ logo_path }}" width="50" height="50">
+    </td>
+    <td class="header-center">
+        <h1>Odisha University of Technology and Research</h1>
+        <p class="college-sub">Formerly College of Engineering and Technology (CET), Bhubaneswar</p>
+        <h2>Admit Card &mdash; End Semester Examination 2026</h2>
+    </td>
+    <td class="header-right">
+        <div class="qr-section">
+            <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR Code">
+            <div class="qr-label">Scan to Verify</div>
+        </div>
+    </td>
+</tr>
+</table>
+
+<hr>
+
+<!-- Student Info + Photo -->
+<table style="width:100%; border-collapse:collapse;" cellpadding="0" cellspacing="0">
+<tr>
+    <td style="width:75%; vertical-align:top; border:none; padding:0;">
+        <div class="info-row"><b>Student Name</b> : {{ user.first_name }} {{ user.last_name }}</div>
+        <div class="info-row"><b>Registration No.</b> : {{ user.username }}</div>
+        <div class="info-row"><b>Branch</b> : {{ profile.branch|default:"Not Assigned" }}</div>
+        <div class="info-row"><b>Semester</b> : {{ profile.semester|default:"Not Assigned" }}</div>
+        <div class="info-row"><b>Academic Year</b> : 2025 - 2026</div>
+        <div class="info-row"><b>Exam Type</b> : Regular End Semester</div>
+        <div class="info-row"><b>Verification ID</b> : {{ qr_hash }}</div>
+    </td>
+    <td style="width:25%; text-align:center; vertical-align:top; border:none; padding:0 0 0 10px;">
+        <div class="photo-section">
+            {% if photo_path %}
+            <img src="file:///{{ photo_path }}" alt="Student Photo">
+            {% else %}
+            <div class="photo-placeholder">
+                PASTE<br>PHOTO<br>HERE
+            </div>
+            {% endif %}
+        </div>
+    </td>
+</tr>
+</table>
+
+<hr class="thin">
+
+<!-- Subject Table -->
+<p class="section-title">Examination Subjects</p>
+
+<table class="subjects">
+<tr>
+    <th>Sl.</th>
+    <th>Subject Code</th>
+    <th>Subject Name</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Status</th>
+    <th>Invigilator Sign</th>
+</tr>
+{% for sub in subjects %}
+<tr>
+    <td>{{ forloop.counter }}</td>
+    <td style="font-weight:bold;">{{ sub.code }}</td>
+    <td style="text-align:left; padding-left:5px;">{{ sub.name }}</td>
+    <td>{{ sub.date }}</td>
+    <td>{{ sub.time }}</td>
+    <td>{% if sub.status == "Allowed" %}<span class="green">Allowed</span>{% elif sub.status == "Allowed (Medical)" %}<span class="blue">Allowed*</span>{% else %}<span class="red">Not Allowed</span>{% endif %}</td>
+    <td>&nbsp;</td>
+</tr>
+{% endfor %}
+</table>
+
+<p style="font-size:7px; color:#777; margin:0;">* Allowed (Medical) - Attendance waived due to approved medical leave.</p>
+
+<hr class="thin">
+
+<!-- Instructions -->
+<p class="section-title">Important Instructions</p>
+<ol class="instructions">
+    <li>Students must carry this Admit Card along with a valid College ID Card to the examination hall.</li>
+    <li>Report to the examination hall at least 15 minutes before the scheduled time.</li>
+    <li>No entry after 30 minutes of the commencement of the exam.</li>
+    <li>Mobile phones, smartwatches, Bluetooth devices and electronic gadgets are strictly prohibited.</li>
+    <li>Do not carry written material, books, or notes unless permitted by the examiner.</li>
+    <li>Use of unfair means leads to cancellation and disciplinary action per university rules.</li>
+    <li>Verify your details. Report any discrepancy to the Examination Cell immediately.</li>
+    <li>Invigilator signature on each paper is mandatory.</li>
+    <li>Students below 75% attendance without approved medical leave are NOT eligible.</li>
+    <li>The QR code on this admit card can be scanned by the invigilator for instant verification.</li>
+</ol>
+
+<hr class="thin">
+
+<!-- Signatures -->
+<div style="page-break-inside: avoid; margin-top: 5px;">
+<table class="sigs">
+<tr>
+    <td>
+        <br><br><br>
+        <div class="sig-label">Student's Signature</div>
+        <div class="sig-sub">({{ user.first_name }} {{ user.last_name }})</div>
+    </td>
+    <td>
+        {% if sig_path %}
+        <img src="file:///{{ sig_path }}" style="max-width:80px; max-height:40px;">
+        <br>
+        {% else %}
+        <br><br><br>
+        {% endif %}
+        <div class="sig-label">Head of Department</div>
+        <div class="sig-sub">{{ profile.branch|default:"Branch HOD" }}</div>
+    </td>
+    <td>
+        {% if stamp_path %}
+        <img src="file:///{{ stamp_path }}" style="max-width:80px; max-height:40px;">
+        <br>
+        {% else %}
+        <br><br><br>
+        {% endif %}
+        <div class="sig-label">Controller of Examinations</div>
+        <div class="sig-sub">OUTR, Bhubaneswar</div>
+    </td>
+</tr>
+</table>
+</div>
+
+<p class="footer-text">
+    This is a computer-generated Admit Card issued by the Examination Cell, OUTR Bhubaneswar | Academic Year 2025-2026 | Verification: {{ qr_hash }}
+</p>
+
+</body>
+</html>
