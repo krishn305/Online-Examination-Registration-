@@ -15,6 +15,6 @@ urlpatterns = [
 ]
 
 
-# 🔥 Serve media files during development (IMPORTANT for photo)
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# 🔥 Serve media files (IMPORTANT for photo, signatures, certificates)
+# Serve in both development AND production (Render ephemeral filesystem)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

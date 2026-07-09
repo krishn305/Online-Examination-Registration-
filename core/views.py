@@ -1324,15 +1324,22 @@ def download_sample(request):
 # 📲 WHATSAPP
 # ─────────────────────────────────────────────
 def send_whatsapp(phone, message):
-    from twilio.rest import Client
-    account_sid = "AC2dc078d0592f7c8cd9c03575716c36ba"
-    auth_token = "1bfc2c4d5798f67c605a039316c63f18"
-    client = Client(account_sid, auth_token)
-    client.messages.create(
-        body=message,
-        from_='whatsapp:+14155238886',
-        to=f'whatsapp:+91{phone}'
-    )
+    import os
+    account_sid = os.environ.get('TWILIO_ACCOUNT_SID', '')
+    auth_token = os.environ.get('TWILIO_AUTH_TOKEN', '')
+    if not account_sid or not auth_token:
+        print("[WhatsApp] Twilio not configured — skipping message.")
+        return
+    try:
+        from twilio.rest import Client
+        client = Client(account_sid, auth_token)
+        client.messages.create(
+            body=message,
+            from_='whatsapp:+14155238886',
+            to=f'whatsapp:+91{phone}'
+        )
+    except Exception as e:
+        print(f"[WhatsApp] Failed to send: {e}")
 
 
 def send_warning(request, regno, subject):
